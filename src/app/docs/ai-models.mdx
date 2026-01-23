@@ -1,0 +1,50 @@
+---
+title: AI Models
+---
+
+# Ketivee AI Models
+
+<p className="text-lg text-gray-600 dark:text-gray-300 mb-10">
+  Explore the powerful AI models available through the Ketivee platform. This guide provides an overview of our flagship models, their capabilities, and how to use them effectively in your applications.
+</p>
+
+## Introduction
+
+Ketivee offers a suite of state-of-the-art AI models designed for a variety of tasks, from natural language processing to code generation. Our models are optimized for performance, accuracy, and ease of use.
+
+## Flagship Models
+
+### K-3 "Orion"
+
+- **Description:** Our most powerful and versatile model. Orion excels at complex reasoning, instruction following, and creative text generation.
+- **Use Cases:** Content creation, chatbots, research assistance, complex problem-solving.
+- **API Identifier:** `orion`
+
+### K-3 "Spark"
+
+- **Description:** A lightweight, high-speed model optimized for chat and simple tasks. Spark offers near-instantaneous responses.
+- **Use Cases:** Real-time chat applications, summarization, classification.
+- **API Identifier:** `spark`
+
+### K-Code "Helios"
+
+- **Description:** A specialized model fine-tuned for code generation, completion, and explanation across dozens of programming languages.
+- **Use Cases:** Code autocompletion, generating code from natural language, debugging assistance.
+- **API Identifier:** `helios`
+
+## How to Use
+
+To use a specific model, you can specify its identifier in your API call. If no model is specified, the API will default to `spark` for its balance of speed and capability.
+
+```javascript
+const response = await client.chat.send({
+  model: 'orion', // Specify the model here
+  message: "Explain the theory of relativity in simple terms."
+});
+console.log(response.data);
+```
+
+## Next Steps
+
+- Dive into the [API Reference](/docs/api-docs) for detailed endpoint information.
+- Learn how to fine-tune models in our [Fine-Tuning Guide](/docs/fine-tuning-guide).

@@ -1,0 +1,53 @@
+---
+title: Quick Start
+description: Get started with Ketivee AI in minutes. This guide will walk you through setting up your environment, authenticating, and making your first API call.
+---
+
+
+<TutorialHeader 
+  title="Quick Start Guide"
+  subtitle="Get started with Ketivee AI in minutes. This guide will walk you through setting up your environment, authenticating, and making your first API call."
+/>
+
+<TutorialSection title="Introduction Video">
+  <p>Watch this short video to get an overview of the setup process.</p>
+  <div className="my-6">
+    <VideoPlaceholder label="Ketivee AI Quick Start Video" />
+  </div>
+</TutorialSection>
+
+<TutorialSection title="Prerequisites">
+  <p>Before you begin, make sure you have the following installed and ready:</p>
+  <ul className="list-disc list-inside space-y-2 my-4">
+    <li>Node.js v20 or later</li>
+    <li>npm or yarn</li>
+    <li>A Ketivee AI account and API Key</li>
+  </ul>
+  <div className="my-6">
+    <ImagePlaceholder label="Your Ketivee AI Dashboard" />
+  </div>
+</TutorialSection>
+
+<TutorialSection title="1. Installation">
+  <p>Install the official Ketivee AI SDK from npm. This command will add the necessary packages to your project.</p>
+  <CodeBlock code={`npm install ketivee-ai-sdk`} color="indigo" />
+</TutorialSection>
+
+<TutorialSection title="2. Authentication">
+  <p>Sign up at [auth.ketivee.com](https://auth.ketivee.com) and obtain your API key from your dashboard. Then, initialize the client with your key.</p>
+  <CodeBlock code={`const ketivee = require('ketivee-ai-sdk');\nconst client = ketivee({ apiKey: 'YOUR_API_KEY' });`} color="purple" />
+</TutorialSection>
+
+<TutorialSection title="3. Your First API Call">
+  <p>You're all set! Now you can make your first call to the Ketivee AI chat endpoint.</p>
+  <CodeBlock code={`const response = await client.chat.send({\n  message: "Hello, Ketivee!"\n});\nconsole.log(response.data);`} color="green" />
+</TutorialSection>
+
+<TutorialSection title="Next Steps">
+  <p>Congratulations on making your first API call! Here are a few links to help you continue your journey:</p>
+  <ul className="list-disc list-inside space-y-2 my-4">
+    <li>Read the [API Reference](/docs/api-docs) for detailed information on all endpoints.</li>
+    <li>Explore the different [AI Models](/docs/ai-models) available.</li>
+    <li>Check out our guide on [Fine-Tuning Models](/docs/fine-tuning-guide).</li>
+  </ul>
+</TutorialSection>

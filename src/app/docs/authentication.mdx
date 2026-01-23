@@ -1,0 +1,29 @@
+---
+title: Authentication
+---
+
+import { CodeBlock } from '@/components/CodeBlock'
+
+# Authentication
+
+Secure your application by authenticating with your Ketivee AI API key. This page details how to obtain and use your key safely.
+
+## Get Your API Key
+
+1.  Sign in at [auth.ketivee.com](https://auth.ketivee.com)
+2.  Navigate to your dashboard and select **API Keys**
+3.  Click **Generate New Key** and copy the key to your clipboard
+
+## Using Your API Key
+
+<CodeBlock code={`const ketivee = require('ketivee-ai-sdk');\nconst client = ketivee({ apiKey: 'YOUR_API_KEY' });`} />
+
+Or set your API key as an environment variable:
+
+<CodeBlock code={`export KETIVEE_API_KEY=your-key-here`} />
+
+## Security Best Practices
+
+- Never share your API key publicly or commit it to version control.
+- Rotate your keys regularly.
+- Use environment variables to manage secrets securely.

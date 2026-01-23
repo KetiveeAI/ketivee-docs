@@ -1,0 +1,100 @@
+---
+title: Git Configuration & Setup
+---
+
+import { CodeBlock } from '@/components/CodeBlock'
+
+# Git Configuration & Setup
+
+Install Git and configure it for version control. This guide covers installation on Windows, macOS, and Linux, plus initial configuration and SSH key setup.
+
+## Prerequisites
+
+Before you begin, ensure you have:
+- Administrator access to your system
+- An internet connection for downloading Git
+- A GitHub account (optional but recommended)
+- Basic command line knowledge
+
+## Installation Steps
+
+### Windows Installation
+
+**Step 1: Download Git**
+1. Visit the official Git website: [git-scm.com](https://git-scm.com)
+2. Click "Download for Windows"
+3. Choose the appropriate version (64-bit recommended)
+
+**Step 2: Install Git**
+1. Run the downloaded installer as an Administrator.
+2. Follow the setup wizard, accepting the recommended settings for most steps. Key settings include:
+    - **Editor:** Choose VS Code or Notepad++ if available.
+    - **PATH:** Select "Git from the command line and also from 3rd-party software".
+    - **Line Endings:** Choose "Checkout Windows-style, commit Unix-style line endings".
+
+**Step 3: Verify Installation**
+Open a new Command Prompt or PowerShell and run:
+<CodeBlock code={`git --version`} />
+You should see output like: `git version 2.40.x`
+
+### macOS Installation
+
+**Method 1: Using Homebrew (Recommended)**
+<CodeBlock code={`# Install Homebrew first (if not installed)\n/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"\n\n# Install Git\nbrew install git`} />
+
+**Method 2: Official Installer**
+1. Visit [git-scm.com](https://git-scm.com)
+2. Download the macOS installer.
+3. Run the installer and follow the wizard.
+
+### Linux Installation (Ubuntu/Debian)
+
+<CodeBlock code={`# Update package list\nsudo apt update\n\n# Install Git\nsudo apt install git`} />
+
+Verify the installation on macOS or Linux:
+<CodeBlock code={`git --version`} />
+
+## Initial Configuration
+
+**Set Your Identity**
+Configure your name and email for Git commits. This is important as this information is embedded in every commit you make.
+<CodeBlock code={`git config --global user.name "Your Name"\ngit config --global user.email "your.email@example.com"`} />
+
+**Set Default Branch Name**
+Configure the default branch name to `main` for new repositories.
+<CodeBlock code={`git config --global init.defaultBranch main`} />
+
+**Configure Line Endings**
+Set up proper line ending handling to avoid issues when collaborating across different operating systems.
+<CodeBlock code={`# For Windows\ngit config --global core.autocrlf true\n\n# For macOS/Linux\ngit config --global core.autocrlf input`} />
+
+**Verify Configuration**
+<CodeBlock code={`git config --list`} />
+This will show all your Git configuration settings.
+
+## SSH Key Setup (Optional but Recommended)
+
+SSH keys allow you to connect to GitHub without entering your username and password each time.
+
+**1. Generate SSH Key**
+<CodeBlock code={`ssh-keygen -t ed25519 -C "your.email@example.com"`} />
+Press Enter to accept the default file location and optionally enter a passphrase.
+
+**2. Add SSH Key to SSH Agent**
+<CodeBlock code={`# Start SSH agent\neval "$(ssh-agent -s)"\n\n# Add SSH key\nssh-add ~/.ssh/id_ed25519`} />
+
+**3. Add Public Key to GitHub**
+Copy your public key to the clipboard.
+<CodeBlock code={`# Display public key\ncat ~/.ssh/id_ed25519.pub`} />
+Go to your GitHub account settings, navigate to "SSH and GPG keys," and add your new public key.
+
+## Verification
+
+Test your complete setup.
+<CodeBlock code={`# Check Git version\ngit --version\n\n# Check configuration\ngit config --list\n\n# Test SSH connection (if configured)\nssh -T git@github.com`} />
+If you see a welcome message from GitHub, your SSH setup is successful.
+
+## Common Issues
+
+- **'git' is not recognized (Windows):** Restart your terminal. If the problem persists, you may need to reinstall Git and ensure you select the option to add it to your PATH.
+- **Authentication Issues with GitHub:** If you have trouble pushing to GitHub, ensure your SSH key is correctly added to your GitHub account and that the SSH agent is running.

@@ -1,0 +1,68 @@
+---
+title: Fine-Tuning Guide
+---
+
+# Fine-Tuning AI Models
+
+<p className="text-lg text-gray-600 dark:text-gray-300 mb-10">
+  Learn how to fine-tune Ketivee AI models to create custom versions that are optimized for your specific use cases. Fine-tuning can lead to higher-quality results than prompt engineering alone.
+</p>
+
+## Introduction
+
+Fine-tuning allows you to train our models on your own data, adapting them to your specific domain, style, or task. This process can make the model a better fit for your application and can significantly improve performance on a narrow set of tasks.
+
+## When to Fine-Tune
+
+Consider fine-tuning when you want to:
+
+-   **Teach the model a specific style or voice.**
+-   **Improve reliability on a specific, narrow task.**
+-   **Handle niche or complex topics that are not well-represented in the base model.**
+
+## Step 1: Prepare Your Data
+
+Your training data must be in a specific JSONL format, where each line is a JSON object representing a single training example. Each example should contain a `prompt` and a `completion` pair.
+
+```json
+{"prompt": "<your prompt text>", "completion": "<your ideal generated text>"}
+{"prompt": "...", "completion": "..."}
+```
+
+We recommend starting with at least 50-100 high-quality examples.
+
+## Step 2: Upload Your Data
+
+Use the Ketivee CLI or our API to upload your training file.
+
+```bash
+ketivee-cli files upload --purpose fine-tune --file-path your_data.jsonl
+```
+
+This command will return a file ID that you will use in the next step.
+
+## Step 3: Create a Fine-Tuning Job
+
+Start a new fine-tuning job using the file ID from the previous step and specify which base model you want to fine-tune.
+
+```bash
+ketivee-cli fine-tunes create --training-file <FILE_ID> --model orion
+```
+
+This will start the fine-tuning process. You will receive an email notification when the job is complete.
+
+## Step 4: Use Your Fine-Tuned Model
+
+Once your model is ready, you can use it in your API calls by specifying its unique model name.
+
+```javascript
+const response = await client.chat.send({
+  model: 'orion:ft-your-org-name-2023-10-27-10-30-00', // Your custom model name
+  message: "<a prompt that is similar to your training data>"
+});
+console.log(response.data);
+```
+
+## Conclusion
+
+Fine-tuning is a powerful feature for tailoring our models to your needs. For more detailed information, please consult the [API Reference](/docs/api-docs).

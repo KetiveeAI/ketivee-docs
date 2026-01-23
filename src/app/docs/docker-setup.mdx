@@ -1,0 +1,470 @@
+# 🐳 Docker Setup Guide
+
+> **Modern containerization for Ketivee projects** - Complete installation and configuration guide for Docker across all platforms.
+
+---
+
+## 📋 Prerequisites
+
+Before installing Docker, ensure your system meets the following requirements:
+
+| Platform | Requirements |
+|----------|-------------|
+| **Windows** | Windows 10 64-bit: Pro, Enterprise, or Education (Build 19041+) |
+| **macOS** | macOS 10.15 or newer (Intel or Apple Silicon) |
+| **Linux** | 64-bit kernel and CPU support for virtualization |
+
+---
+
+## 🚀 Installation Guide
+
+### 💻 Windows Installation
+
+#### Option 1: Docker Desktop (Recommended)
+
+1. **Download Docker Desktop**
+   ```bash
+   # Visit: https://www.docker.com/products/docker-desktop/
+   # Or use winget (Windows Package Manager)
+   winget install Docker.DockerDesktop
+   ```
+
+2. **Installation Steps**
+   - Run the installer as Administrator
+   - Enable WSL 2 integration during setup
+   - Restart your computer when prompted
+
+3. **Enable WSL 2 Backend**
+   ```powershell
+   # Enable Windows Subsystem for Linux
+   dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+   
+   # Enable Virtual Machine Platform
+   dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+   
+   # Set WSL 2 as default version
+   wsl --set-default-version 2
+   ```
+
+#### Option 2: Using Chocolatey
+```powershell
+# Install Chocolatey first if not already installed
+# Then run:
+choco install docker-desktop
+```
+
+### 🍎 macOS Installation
+
+#### Option 1: Docker Desktop (Recommended)
+
+1. **Download and Install**
+   ```bash
+   # Visit: https://www.docker.com/products/docker-desktop/
+   # Or use Homebrew
+   brew install --cask docker
+   ```
+
+2. **Start Docker Desktop**
+   - Launch Docker Desktop from Applications
+   - Complete the initial setup wizard
+   - Sign in to Docker Hub (optional but recommended)
+
+#### Option 2: Using MacPorts
+```bash
+sudo port install docker
+```
+
+### 🐧 Linux Installation
+
+#### Ubuntu/Debian
+```bash
+# Update package index
+sudo apt-get update
+
+# Install dependencies
+sudo apt-get install \
+    ca-certificates \
+    curl \
+    gnupg \
+    lsb-release
+
+# Add Docker's official GPG key
+sudo mkdir -m 0755 -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+
+# Set up repository
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# Install Docker Engine
+sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+#### CentOS/RHEL/Fedora
+```bash
+# Install using dnf (Fedora) or yum (CentOS/RHEL)
+sudo dnf install -y dnf-plugins-core
+sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
+sudo dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# Start and enable Docker
+sudo systemctl start docker
+sudo systemctl enable docker
+```
+
+#### Arch Linux
+```bash
+# Install Docker
+sudo pacman -S docker docker-compose
+
+# Start and enable Docker service
+sudo systemctl start docker.service
+sudo systemctl enable docker.service
+```
+
+### 🔧 Post-Installation Setup (Linux)
+
+```bash
+# Add your user to docker group (avoids using sudo)
+sudo usermod -aG docker $USER
+
+# Log out and log back in, or run:
+newgrp docker
+
+# Configure Docker to start on boot
+sudo systemctl enable docker.service
+sudo systemctl enable containerd.service
+```
+
+---
+
+## ✅ Verification & Testing
+
+### Basic Installation Check
+```bash
+# Check Docker version
+docker --version
+# Expected output: Docker version 24.0.x, build xxxxx
+
+# Check Docker Compose version
+docker compose version
+# Expected output: Docker Compose version v2.x.x
+
+# View system information
+docker system info
+```
+
+### 🧪 Test Container
+```bash
+# Run the official test container
+docker run hello-world
+
+# Expected output should include:
+# "Hello from Docker!"
+# "This message shows that your installation appears to be working correctly."
+```
+
+### Advanced Testing
+```bash
+# Run an interactive Ubuntu container
+docker run -it ubuntu:latest /bin/bash
+
+# Inside the container, you can run:
+cat /etc/os-release
+exit
+
+# Run a web server test
+docker run -d -p 8080:80 --name test-nginx nginx:alpine
+# Visit http://localhost:8080 to see Nginx welcome page
+
+# Clean up
+docker stop test-nginx
+docker rm test-nginx
+```
+
+---
+
+## 🏗️ Ketivee Project Configuration
+
+### Modern Dockerfile Template
+
+```dockerfile
+# Multi-stage Dockerfile for Ketivee Projects
+# Stage 1: Build stage
+FROM node:20-alpine AS builder
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+COPY yarn.lock* ./
+
+# Install dependencies
+RUN npm ci --only=production && npm cache clean --force
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN npm run build
+
+# Stage 2: Production stage
+FROM node:20-alpine AS production
+
+# Create non-root user for security
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S ketivee -u 1001
+
+# Set working directory
+WORKDIR /app
+
+# Copy built application from builder stage
+COPY --from=builder --chown=ketivee:nodejs /app/dist ./dist
+COPY --from=builder --chown=ketivee:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=ketivee:nodejs /app/package*.json ./
+
+# Switch to non-root user
+USER ketivee
+
+# Expose port
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3000/health || exit 1
+
+# Start the application
+CMD ["npm", "start"]
+```
+
+### Docker Compose Configuration
+
+Create `docker-compose.yml`:
+
+```yaml
+version: '3.8'
+
+services:
+  ketivee-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - ketivee-network
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - ketivee-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ketivee
+      POSTGRES_USER: ketivee
+      POSTGRES_PASSWORD: your-secure-password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - ketivee-network
+
+volumes:
+  redis-data:
+  postgres-data:
+
+networks:
+  ketivee-network:
+    driver: bridge
+```
+
+### Development Environment Setup
+
+Create `docker-compose.dev.yml`:
+
+```yaml
+version: '3.8'
+
+services:
+  ketivee-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Debug port
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
+    networks:
+      - ketivee-dev-network
+
+networks:
+  ketivee-dev-network:
+    driver: bridge
+```
+
+---
+
+## 🚀 Build & Run Commands
+
+### Development Workflow
+```bash
+# Build the development image
+docker-compose -f docker-compose.dev.yml build
+
+# Start development environment
+docker-compose -f docker-compose.dev.yml up
+
+# Run with hot reload
+docker-compose -f docker-compose.dev.yml up --build
+```
+
+### Production Deployment
+```bash
+# Build production image
+docker build -t ketivee-app:latest .
+
+# Run production stack
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Scale the application
+docker-compose up -d --scale ketivee-app=3
+```
+
+### Useful Docker Commands
+```bash
+# List running containers
+docker ps
+
+# List all containers
+docker ps -a
+
+# View container logs
+docker logs <container-name>
+
+# Execute commands in running container
+docker exec -it <container-name> /bin/sh
+
+# Remove all stopped containers
+docker container prune
+
+# Remove unused images
+docker image prune
+
+# Remove everything unused
+docker system prune -a
+```
+
+---
+
+## 🔒 Security Best Practices
+
+### Dockerfile Security
+- ✅ Use official base images
+- ✅ Run containers as non-root user
+- ✅ Use multi-stage builds
+- ✅ Minimize attack surface
+- ✅ Regular security updates
+
+### Runtime Security
+```bash
+# Run with limited privileges
+docker run --user 1001:1001 ketivee-app
+
+# Limit resources
+docker run --memory=512m --cpus=1 ketivee-app
+
+# Use read-only filesystem
+docker run --read-only ketivee-app
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### Common Issues & Solutions
+
+#### Docker Desktop Won't Start (Windows)
+```bash
+# Reset Docker Desktop
+"C:\Program Files\Docker\Docker\Docker Desktop.exe" --reset-to-factory-defaults
+```
+
+#### Permission Denied (Linux)
+```bash
+# Add user to docker group
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+#### Port Already in Use
+```bash
+# Find process using port
+netstat -tulpn | grep :3000
+
+# Kill process
+sudo kill -9 <PID>
+```
+
+#### Container Build Fails
+```bash
+# Build with no cache
+docker build --no-cache -t ketivee-app .
+
+# Check build context
+docker build --progress=plain -t ketivee-app .
+```
+
+---
+
+## 📚 Additional Resources
+
+### 🔗 Useful Links
+- [Docker Official Documentation](https://docs.docker.com/)
+- [Docker Hub](https://hub.docker.com/)
+- [Docker Compose Reference](https://docs.docker.com/compose/)
+- [Dockerfile Best Practices](https://docs.docker.com/develop/dev-best-practices/)
+
+### 📖 Learning Materials
+- [Docker Getting Started Tutorial](https://docs.docker.com/get-started/)
+- [Docker for Developers Course](https://docker-curriculum.com/)
+- [Container Security Guide](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
+
+---
+
+<div align="center">
+
+**🎉 Congratulations! Your Docker environment is now ready for Ketivee development.**
+
+*For support, visit our [GitHub Issues](https://github.com/ketivee/docker-setup/issues) or join our [Discord Community](https://discord.gg/ketivee)*
+
+</div>

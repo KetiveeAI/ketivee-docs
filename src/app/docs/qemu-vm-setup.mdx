@@ -1,0 +1,88 @@
+---
+title: QEMU Virtual Machine Setup in Linux
+---
+
+import { CodeBlock } from '@/components/CodeBlock'
+
+# Creating a QEMU Virtual Machine in Linux with Network Setup
+
+This guide walks you through creating a QEMU/KVM virtual machine on Linux and configuring networking for internet access and LAN connectivity. Includes advanced troubleshooting and best practices for performance.
+
+## Prerequisites
+
+- Linux system (Ubuntu/Debian/Fedora, etc.)
+- QEMU and KVM installed
+- ISO image for guest OS (e.g., Ubuntu, Fedora)
+- At least 2 CPU cores & 4GB RAM recommended for smooth VM experience
+
+## 1. Install QEMU and KVM
+
+> **Tip:** For Fedora/RHEL: `sudo dnf install @virtualization`
+
+For Ubuntu/Debian systems, run:
+<CodeBlock code={`sudo apt update\nsudo apt install qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virt-manager`} />
+
+Verify installation:
+<CodeBlock code={`kvm --version`} />
+
+> **Warning:** If `kvm --version` fails, check if your CPU supports virtualization (see BIOS/UEFI settings).
+
+## 2. Create a Virtual Disk
+
+Create a 20GB disk image for your VM:
+<CodeBlock code={`qemu-img create -f qcow2 ~/vms/ubuntu.qcow2 20G`} />
+
+> **Why qcow2?** qcow2 supports snapshots and dynamic resizing, making it ideal for most desktop VMs.
+
+## 3. Launch the Virtual Machine
+
+Replace `~/Downloads/ubuntu.iso` with your ISO path:
+<CodeBlock code={`qemu-system-x86_64 -hda ~/vms/ubuntu.qcow2 -cdrom ~/Downloads/ubuntu.iso -boot d -m 4096 -enable-kvm`} />
+
+> **Performance tip:** Add `-cpu host -smp 2` for better CPU performance and 2 virtual cores.
+
+## 4. Network Setup Options
+
+> **Networking basics:** User-mode is easiest for internet, bridge gives full LAN access. Choose based on your needs.
+
+### User-mode Networking (NAT, default)
+
+No extra config needed for outbound internet. For port forwarding:
+<CodeBlock code={`qemu-system-x86_64 ... -net user,hostfwd=tcp::2222-:22 -net nic`} />
+
+This forwards host port 2222 to guest port 22 (SSH).
+
+### Bridged Networking (Full LAN access)
+
+1.  Install bridge utilities (already done above).
+2.  Create a bridge and add your interface (replace `eth0` with your device):
+
+<CodeBlock code={`sudo brctl addbr br0\nsudo brctl addif br0 eth0\nsudo dhclient br0`} />
+
+Launch QEMU with bridge networking:
+<CodeBlock code={`qemu-system-x86_64 ... -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0`} />
+
+> **Advanced:** For VLAN, tap, or custom network, see the [QEMU Networking Docs](https://wiki.qemu.org/Documentation/Networking).
+
+## 5. Accessing the VM
+
+- Use VNC or SPICE (see QEMU docs) for graphical access.
+- Use SSH (if guest OS is running SSH server).
+- For GUI, try `virt-manager` or `virt-viewer` for easier VM management.
+
+## Troubleshooting
+
+- If you get `permission denied` errors, add your user to the `kvm` and `libvirt` groups and reboot: <CodeBlock code={`sudo usermod -aG kvm,libvirt $USER\nnewgrp kvm`} />
+- Check if virtualization is enabled in your BIOS/UEFI (look for VT-x/AMD-V).
+- Use `ip a` and `brctl show` to debug network issues.
+- If you get `Could not open '/dev/kvm'`, check group permissions and modules: <CodeBlock code={`ls -l /dev/kvm\ngroups`} />
+- For `Network is unreachable` in guest, verify your bridge or user-mode config. Try <CodeBlock code={`ping 8.8.8.8`} />
+- For more, see [QEMU Troubleshooting](https://wiki.qemu.org/Documentation/Networking).
+
+> **Warning:** Always shut down your VM cleanly to avoid disk corruption. Use `poweroff` or the guest OS shutdown.
+
+## Next Steps
+
+- Try `virt-manager` for a GUI experience.
+- Create snapshots, clone VMs, experiment with advanced networking.
+- Explore [libvirt](https://libvirt.org/) for scripting and automation.
