@@ -90,6 +90,47 @@ export const SSOAuthProvider: React.FC<SSOAuthProviderProps> = ({ children }) =>
         }
 
         initAuth()
+
+        // Listen for storage changes (sync login/logout across tabs)
+        const handleStorageChange = (e: StorageEvent) => {
+            if (e.key === 'authToken') {
+                const newToken = e.newValue
+                if (newToken) {
+                    setToken(newToken)
+                    validateToken(newToken).then(userData => {
+                        if (userData) setUser(userData)
+                    })
+                } else {
+                    setUser(null)
+                    setToken(null)
+                }
+            }
+        }
+
+        // Re-validate on focus (sync profile updates from other tabs/sites)
+        const handleFocus = () => {
+            const currentToken = localStorage.getItem('authToken')
+            if (currentToken) {
+                validateToken(currentToken).then(userData => {
+                    if (userData) {
+                        // Check if user data actually changed to avoid re-renders
+                        setUser(prev => JSON.stringify(prev) !== JSON.stringify(userData) ? userData : prev)
+                    }
+                })
+            }
+        }
+
+        window.addEventListener('storage', handleStorageChange)
+        window.addEventListener('focus', handleFocus)
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') handleFocus()
+        })
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange)
+            window.removeEventListener('focus', handleFocus)
+            document.removeEventListener('visibilitychange', handleFocus)
+        }
     }, [])
 
     // Validate token with Auth2.0 /api/auth/me

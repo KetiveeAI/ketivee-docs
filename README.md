@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <img src="https://docs.ketivee.com/assets/docslogo.svg" width="120" alt="Ketivee Logo" />
+</p>
 
-## Getting Started
+<h1 align="center">Ketivee Developer Documentation</h1>
 
-First, run the development server:
+<p align="center">
+  Official public documentation for <strong>KetiveeAI</strong> — APIs, SDKs, authentication, and platform integration.
+</p>
+
+<p align="center">
+  <a href="https://docs.ketivee.com">Live Docs</a> ·
+  <a href="https://ketivee.com">Ketivee Search</a> ·
+  <a href="https://github.com/ketiveeai">GitHub</a>
+</p>
+
+---
+
+## Overview
+
+This repository contains the official developer documentation for KetiveeAI, including:
+
+- API References
+- Authentication & Security Guides
+- SDK Usage Examples
+- Platform Integration Documentation
+- Product Support Notes
+
+Licensed under **CC BY 4.0**.
+
+---
+
+## Local Development
+
+Run the documentation site locally:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open: http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/            → Main documentation routes
+components/     → Shared UI components
+public/         → Static assets (logos, icons)
+content/        → Markdown / MDX documentation files
+```
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+Ketivee Docs is optimized for deployment on Vercel.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To deploy:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push to main
+2. Connect the repository to Vercel
+3. Set domain: docs.ketivee.com
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This documentation is licensed under:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Creative Commons Attribution 4.0 (CC BY 4.0)**
+You may reuse or adapt with proper credit to KetiveeAI.
+
+## Contributing
+
+Contributions are welcome. If you'd like to improve docs or fix issues:
+
+1. Fork the repository
+2. Create a new branch
+3. Submit a pull request
+
+<p align="center"> Built with ❤️ by <strong>KetiveeAI</strong> </p>
